@@ -1318,8 +1318,8 @@ public class PopupView extends LinearLayout {
         //main_activity.closePopup();
     }
 
-    static abstract class ButtonOptionsPopupListener {
-        public abstract void onClick(String option);
+    interface ButtonOptionsPopupListener {
+        void onClick(String option);
     }
 
     private void addCheckBox(Context context, float scale, CharSequence text, boolean checked, CompoundButton.OnCheckedChangeListener listener) {

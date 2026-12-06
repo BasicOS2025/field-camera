@@ -602,12 +602,17 @@ public class MainUI {
 
             View captureDeck = main_activity.findViewById(R.id.capture_deck);
             View modeStrip = main_activity.findViewById(R.id.capture_mode_strip);
-            int deckOffset = system_orientation_portrait ? Math.round(58 * scale) : 0;
-            int buttonCenterOffset = system_orientation_portrait ? Math.round(20 * scale) : 0;
+            int deckOffset = system_orientation_portrait ? Math.round(51 * scale) : 0;
+            int buttonCenterOffset = system_orientation_portrait ? Math.round(11 * scale) : 0;
             RelativeLayout.LayoutParams deckParams = (RelativeLayout.LayoutParams) captureDeck.getLayoutParams();
             deckParams.bottomMargin = navigation_gap;
             captureDeck.setLayoutParams(deckParams);
-            captureDeck.setVisibility(system_orientation_portrait ? View.VISIBLE : View.GONE);
+            captureDeck.setVisibility(system_orientation_portrait && !inImmersiveMode() ? View.VISIBLE : View.GONE);
+            for (int controlId : new int[] {R.id.exposure, R.id.popup, R.id.settings}) {
+                View control = main_activity.findViewById(controlId);
+                int padding = Math.round((system_orientation_portrait ? 18 : 10) * scale);
+                control.setPadding(padding, padding, padding, padding);
+            }
             RelativeLayout.LayoutParams stripParams = (RelativeLayout.LayoutParams) modeStrip.getLayoutParams();
             stripParams.bottomMargin = navigation_gap + Math.round(7 * scale);
             modeStrip.setLayoutParams(stripParams);
@@ -617,13 +622,15 @@ public class MainUI {
                 RelativeLayout.LayoutParams galleryParams = (RelativeLayout.LayoutParams) gallery.getLayoutParams();
                 galleryParams.removeRule(RelativeLayout.ALIGN_PARENT_RIGHT);
                 galleryParams.addRule(RelativeLayout.LEFT_OF, R.id.take_photo);
-                galleryParams.bottomMargin = navigation_gap + deckOffset + Math.round(28 * scale);
-                galleryParams.rightMargin = Math.round(14 * scale);
+                galleryParams.bottomMargin = navigation_gap + deckOffset + Math.round(16 * scale);
+                galleryParams.rightMargin = Math.round(9 * scale);
                 gallery.setLayoutParams(galleryParams);
             }
 
             view = main_activity.findViewById(R.id.take_photo);
             layoutParams = (RelativeLayout.LayoutParams)view.getLayoutParams();
+            layoutParams.width = Math.round((system_orientation_portrait ? 76 : 100) * scale);
+            layoutParams.height = layoutParams.width;
             layoutParams.addRule(align_parent_left, 0);
             layoutParams.addRule(align_parent_right, RelativeLayout.TRUE);
             layoutParams.addRule(align_parent_top, 0);
@@ -1257,6 +1264,9 @@ public class MainUI {
         this.immersive_mode = immersive_mode;
         main_activity.runOnUiThread(new Runnable() {
             public void run() {
+                if (main_activity.getSystemOrientation() == MainActivity.SystemOrientation.PORTRAIT) {
+                    main_activity.findViewById(R.id.capture_deck).setVisibility(immersive_mode ? View.GONE : View.VISIBLE);
+                }
                 updateCaptureModeStrip();
                 SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
                 // if going into immersive mode, the we should set GONE the ones that are set GONE in showGUI(false)

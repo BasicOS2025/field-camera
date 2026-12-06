@@ -123,10 +123,6 @@ public class PopupView extends LinearLayout {
         if( MyDebug.LOG )
             Log.d(TAG, "PopupView time 2: " + (System.nanoTime() - debug_time));
 
-        if (!preview.isVideo()) {
-            addCaptureShortcuts(main_activity);
-        }
-
         if( !main_activity.getMainUI().getOnScreenIcons().showCycleFlashIcon() )
         {
             List<String> supported_flash_values = preview.getSupportedFlashValues();
@@ -1092,52 +1088,6 @@ public class PopupView extends LinearLayout {
         return (int) (total_width_dp * scale + 0.5f); // convert dps to pixels;
     }
 
-    private void addCaptureShortcuts(MainActivity activity) {
-        List<MyApplicationInterface.PhotoMode> modes = new ArrayList<>();
-        List<String> labels = new ArrayList<>();
-        modes.add(MyApplicationInterface.PhotoMode.Standard);
-        labels.add(getResources().getString(R.string.photo_mode_standard_full));
-
-        if (activity.supportsHDR()) {
-            modes.add(MyApplicationInterface.PhotoMode.HDR);
-            labels.add(getResources().getString(R.string.photo_mode_hdr));
-        }
-        boolean hasNightExtension = activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_NIGHT);
-        if (hasNightExtension || activity.supportsNoiseReduction()) {
-            modes.add(hasNightExtension ? MyApplicationInterface.PhotoMode.X_Night
-                    : MyApplicationInterface.PhotoMode.NoiseReduction);
-            labels.add(getResources().getString(R.string.capture_shortcut_night));
-        }
-        if (activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_BOKEH)) {
-            modes.add(MyApplicationInterface.PhotoMode.X_Bokeh);
-            labels.add(getResources().getString(R.string.capture_shortcut_portrait));
-        }
-        if (modes.size() == 1) {
-            return;
-        }
-
-        MyApplicationInterface app = activity.getApplicationInterface();
-        int current = modes.indexOf(app.getPhotoMode());
-        if (app.getPhotoMode() == MyApplicationInterface.PhotoMode.NoiseReduction
-                && !app.getNRMode().equals("preference_nr_mode_low_light")) {
-            current = -1;
-        }
-        addTitleToPopup(getResources().getString(R.string.capture_shortcuts));
-        addButtonOptionsToPopup(labels, -1, -1, "", current < 0 ? "" : labels.get(current),
-                2, "CAPTURE_SHORTCUT", label -> {
-                    Preview preview = activity.getPreview();
-                    if (preview.getCameraController() == null || preview.isVideo()
-                            || preview.isTakingPhotoOrOnTimer()) {
-                        return;
-                    }
-                    int selected = labels.indexOf(label);
-                    if (modes.get(selected) == MyApplicationInterface.PhotoMode.NoiseReduction) {
-                        app.setNRMode("preference_nr_mode_low_light");
-                    }
-                    changePhotoMode(labels, modes, label);
-                });
-    }
-
     private void changePhotoMode(List<String> photo_modes, List<MyApplicationInterface.PhotoMode> photo_mode_values, String option) {
         if( MyDebug.LOG )
             Log.d(TAG, "changePhotoMode: " + option);
@@ -1155,117 +1105,121 @@ public class PopupView extends LinearLayout {
                 Log.e(TAG, "unknown mode id: " + option_id);
         }
         else {
-            MyApplicationInterface.PhotoMode new_photo_mode = photo_mode_values.get(option_id);
-            String toast_message = option;
-            switch (new_photo_mode) {
-                case Standard:
-                    toast_message = getResources().getString(R.string.photo_mode_standard_full);
-                    break;
-                case ExpoBracketing:
-                    toast_message = getResources().getString(R.string.photo_mode_expo_bracketing_full);
-                    break;
-                case FocusBracketing:
-                    toast_message = getResources().getString(R.string.photo_mode_focus_bracketing_full);
-                    break;
-                case FastBurst:
-                    toast_message = getResources().getString(R.string.photo_mode_fast_burst_full);
-                    break;
-                case NoiseReduction:
-                    toast_message = getResources().getString(R.string.photo_mode_noise_reduction_full);
-                    break;
-                case Panorama:
-                    toast_message = getResources().getString(R.string.photo_mode_panorama_full);
-                    break;
-                case X_Auto:
-                    toast_message = getResources().getString(R.string.photo_mode_x_auto_full);
-                    break;
-                case X_HDR:
-                    toast_message = getResources().getString(R.string.photo_mode_x_hdr_full);
-                    break;
-                case X_Night:
-                    toast_message = getResources().getString(R.string.photo_mode_x_night_full);
-                    break;
-                case X_Bokeh:
-                    toast_message = getResources().getString(R.string.photo_mode_x_bokeh_full);
-                    break;
-                case X_Beauty:
-                    toast_message = getResources().getString(R.string.photo_mode_x_beauty_full);
-                    break;
-            }
-            final SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
-            SharedPreferences.Editor editor = sharedPreferences.edit();
-            switch (new_photo_mode) {
-                case Standard:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_std");
-                    break;
-                case DRO:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_dro");
-                    break;
-                case HDR:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_hdr");
-                    break;
-                case ExpoBracketing:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_expo_bracketing");
-                    break;
-                case FocusBracketing:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_focus_bracketing");
-                    break;
-                case FastBurst:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_fast_burst");
-                    break;
-                case NoiseReduction:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_noise_reduction");
-                    break;
-                case Panorama:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_panorama");
-                    break;
-                case X_Auto:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_auto");
-                    break;
-                case X_HDR:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_hdr");
-                    break;
-                case X_Night:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_night");
-                    break;
-                case X_Bokeh:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_bokeh");
-                    break;
-                case X_Beauty:
-                    editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_beauty");
-                    break;
-                default:
-                    if (MyDebug.LOG)
-                        Log.e(TAG, "unknown new_photo_mode: " + new_photo_mode);
-                    break;
-            }
-            editor.apply();
-
-            boolean done_dialog = false;
-            if( new_photo_mode == MyApplicationInterface.PhotoMode.HDR ) {
-                boolean done_hdr_info = sharedPreferences.contains(PreferenceKeys.HDRInfoPreferenceKey);
-                if( !done_hdr_info ) {
-                    main_activity.getMainUI().showInfoDialog(R.string.photo_mode_hdr, R.string.hdr_info, PreferenceKeys.HDRInfoPreferenceKey);
-                    done_dialog = true;
-                }
-            }
-            else if( new_photo_mode == MyApplicationInterface.PhotoMode.Panorama ) {
-                boolean done_panorama_info = sharedPreferences.contains(PreferenceKeys.PanoramaInfoPreferenceKey);
-                if( !done_panorama_info ) {
-                    main_activity.getMainUI().showInfoDialog(R.string.photo_mode_panorama_full, R.string.panorama_info, PreferenceKeys.PanoramaInfoPreferenceKey);
-                    done_dialog = true;
-                }
-            }
-
-            if( done_dialog ) {
-                // no need to show toast
-                toast_message = null;
-            }
-
-            main_activity.getApplicationInterface().getDrawPreview().updateSettings(); // because we cache the photomode
-            main_activity.updateForSettings(true, toast_message, false, true); // need to setup the camera again, as options may change (e.g., required burst mode, or whether RAW is allowed in this mode)
-            main_activity.getMainUI().destroyPopup(); // need to recreate popup for new selection
+            changePhotoMode(main_activity, photo_mode_values.get(option_id), option);
         }
+    }
+
+    static void changePhotoMode(MainActivity main_activity, MyApplicationInterface.PhotoMode new_photo_mode,
+                                String option) {
+        String toast_message = option;
+        switch (new_photo_mode) {
+            case Standard:
+                toast_message = main_activity.getString(R.string.photo_mode_standard_full);
+                break;
+            case ExpoBracketing:
+                toast_message = main_activity.getString(R.string.photo_mode_expo_bracketing_full);
+                break;
+            case FocusBracketing:
+                toast_message = main_activity.getString(R.string.photo_mode_focus_bracketing_full);
+                break;
+            case FastBurst:
+                toast_message = main_activity.getString(R.string.photo_mode_fast_burst_full);
+                break;
+            case NoiseReduction:
+                toast_message = main_activity.getString(R.string.photo_mode_noise_reduction_full);
+                break;
+            case Panorama:
+                toast_message = main_activity.getString(R.string.photo_mode_panorama_full);
+                break;
+            case X_Auto:
+                toast_message = main_activity.getString(R.string.photo_mode_x_auto_full);
+                break;
+            case X_HDR:
+                toast_message = main_activity.getString(R.string.photo_mode_x_hdr_full);
+                break;
+            case X_Night:
+                toast_message = main_activity.getString(R.string.photo_mode_x_night_full);
+                break;
+            case X_Bokeh:
+                toast_message = main_activity.getString(R.string.photo_mode_x_bokeh_full);
+                break;
+            case X_Beauty:
+                toast_message = main_activity.getString(R.string.photo_mode_x_beauty_full);
+                break;
+        }
+        final SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        switch (new_photo_mode) {
+            case Standard:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_std");
+                break;
+            case DRO:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_dro");
+                break;
+            case HDR:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_hdr");
+                break;
+            case ExpoBracketing:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_expo_bracketing");
+                break;
+            case FocusBracketing:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_focus_bracketing");
+                break;
+            case FastBurst:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_fast_burst");
+                break;
+            case NoiseReduction:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_noise_reduction");
+                break;
+            case Panorama:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_panorama");
+                break;
+            case X_Auto:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_auto");
+                break;
+            case X_HDR:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_hdr");
+                break;
+            case X_Night:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_night");
+                break;
+            case X_Bokeh:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_bokeh");
+                break;
+            case X_Beauty:
+                editor.putString(PreferenceKeys.PhotoModePreferenceKey, "preference_photo_mode_x_beauty");
+                break;
+            default:
+                if (MyDebug.LOG)
+                    Log.e(TAG, "unknown new_photo_mode: " + new_photo_mode);
+                break;
+        }
+        editor.apply();
+
+        boolean done_dialog = false;
+        if( new_photo_mode == MyApplicationInterface.PhotoMode.HDR ) {
+            boolean done_hdr_info = sharedPreferences.contains(PreferenceKeys.HDRInfoPreferenceKey);
+            if( !done_hdr_info ) {
+                main_activity.getMainUI().showInfoDialog(R.string.photo_mode_hdr, R.string.hdr_info, PreferenceKeys.HDRInfoPreferenceKey);
+                done_dialog = true;
+            }
+        }
+        else if( new_photo_mode == MyApplicationInterface.PhotoMode.Panorama ) {
+            boolean done_panorama_info = sharedPreferences.contains(PreferenceKeys.PanoramaInfoPreferenceKey);
+            if( !done_panorama_info ) {
+                main_activity.getMainUI().showInfoDialog(R.string.photo_mode_panorama_full, R.string.panorama_info, PreferenceKeys.PanoramaInfoPreferenceKey);
+                done_dialog = true;
+            }
+        }
+
+        if( done_dialog ) {
+            // no need to show toast
+            toast_message = null;
+        }
+
+        main_activity.getApplicationInterface().getDrawPreview().updateSettings(); // because we cache the photomode
+        main_activity.updateForSettings(true, toast_message, false, true); // need to setup the camera again, as options may change (e.g., required burst mode, or whether RAW is allowed in this mode)
+        main_activity.getMainUI().destroyPopup(); // need to recreate popup for new selection
     }
 
     public void switchToWhiteBalance(String selected_value) {

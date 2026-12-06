@@ -1,14 +1,14 @@
 # Field Camera
 
-Field Camera is an Android fork of [Open Camera](https://opencamera.sourceforge.io/) with a quick capture panel inspired by the shooting controls in [BSG MGC 9.7.047 V40](https://www.celsoazevedo.com/files/android/google-camera/dev-bsg/f/dl418/6/).
+Field Camera is an Android fork of [Open Camera](https://opencamera.sourceforge.io/) with a viewfinder mode strip inspired by the shooting controls in [BSG MGC 9.7.047 V40](https://www.celsoazevedo.com/files/android/google-camera/dev-bsg/f/dl418/6/).
 
 ## Capture shortcuts
 
-Open the quick settings menu in photo mode. The panel shows the modes available for the selected camera.
+In portrait orientation, use the mode strip above the shutter to switch between photo, video, and the photo modes available for the selected camera. The full photo-mode list remains in quick settings.
 
 | Shortcut | Capture behavior |
 | --- | --- |
-| Standard | Returns to the standard Open Camera photo mode. |
+| Photo | Returns to the standard Open Camera photo mode. |
 | HDR | Uses Open Camera's multi-exposure HDR processing. |
 | Night | Uses the Camera2 Night extension when available, with Open Camera's low-light noise reduction as a fallback. |
 | Portrait | Uses the Camera2 Bokeh extension on supported cameras. |

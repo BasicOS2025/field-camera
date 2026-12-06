@@ -23,6 +23,8 @@ import android.preference.PreferenceManager;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
+import android.content.res.Configuration;
+import android.hardware.camera2.CameraExtensionCharacteristics;
 import android.view.OrientationEventListener;
 import android.view.Surface;
 import android.view.View;
@@ -922,6 +924,7 @@ public class MainUI {
 
         if( !popup_container_only ) {
             setTakePhotoIcon();
+            updateCaptureModeStrip();
             // no need to call setSwitchCameraContentDescription()
         }
 
@@ -1087,7 +1090,7 @@ public class MainUI {
             else {
                 if( MyDebug.LOG )
                     Log.d(TAG, "set icon to photo");
-                resource = R.drawable.take_photo_selector;
+                resource = R.drawable.field_shutter;
                 content_description = R.string.take_photo;
                 switch_video_content_description = R.string.switch_to_video;
             }
@@ -1232,6 +1235,7 @@ public class MainUI {
         this.immersive_mode = immersive_mode;
         main_activity.runOnUiThread(new Runnable() {
             public void run() {
+                updateCaptureModeStrip();
                 SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(main_activity);
                 // if going into immersive mode, the we should set GONE the ones that are set GONE in showGUI(false)
                 //final int visibility_gone = immersive_mode ? View.GONE : View.VISIBLE;
@@ -1345,6 +1349,7 @@ public class MainUI {
                 if( main_activity.supportsExposureButton() )
                     exposureButton.setVisibility(visibility_video); // still allow exposure when recording video
                 onScreenIcons.setVisibility(visibility, visibility_video);
+                updateCaptureModeStrip();
                 if( !(show_gui_photo && show_gui_video) ) {
                     closePopup(); // we still allow the popup when recording video, but need to update the UI (so it only shows flash options), so easiest to just close
                 }
@@ -2097,7 +2102,76 @@ public class MainUI {
         view.setVisibility(View.GONE);
     }
 
+    private void updateCaptureModeStrip() {
+        LinearLayout strip = main_activity.findViewById(R.id.capture_mode_strip);
+        Preview preview = main_activity.getPreview();
+        View videoToggle = main_activity.findViewById(R.id.switch_video);
+        boolean controlsVisible = !inImmersiveMode() && show_gui_photo && show_gui_video
+                && !main_activity.getApplicationInterface().getGyroSensor().isRecording();
+        if (!controlsVisible || preview.getCameraController() == null
+                || main_activity.getResources().getConfiguration().orientation != Configuration.ORIENTATION_PORTRAIT) {
+            if (strip.getVisibility() == View.VISIBLE) {
+                videoToggle.setVisibility(controlsVisible ? View.VISIBLE : View.GONE);
+            }
+            strip.setVisibility(View.GONE);
+            return;
+        }
+
+        strip.removeAllViews();
+        if (preview.isVideo()) {
+            addCaptureModeButton(strip, R.string.capture_mode_photo, false,
+                    () -> main_activity.clickedSwitchVideo(strip));
+        } else {
+            addPhotoModeButton(strip, R.string.capture_mode_photo, MyApplicationInterface.PhotoMode.Standard);
+            if (main_activity.supportsHDR()) {
+                addPhotoModeButton(strip, R.string.photo_mode_hdr, MyApplicationInterface.PhotoMode.HDR);
+            }
+            if (main_activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_NIGHT)) {
+                addPhotoModeButton(strip, R.string.capture_shortcut_night, MyApplicationInterface.PhotoMode.X_Night);
+            } else if (main_activity.supportsNoiseReduction()) {
+                addPhotoModeButton(strip, R.string.capture_shortcut_night, MyApplicationInterface.PhotoMode.NoiseReduction);
+            }
+            if (main_activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_BOKEH)) {
+                addPhotoModeButton(strip, R.string.capture_shortcut_portrait, MyApplicationInterface.PhotoMode.X_Bokeh);
+            }
+        }
+        addCaptureModeButton(strip, R.string.capture_mode_video, preview.isVideo(),
+                () -> main_activity.clickedSwitchVideo(strip));
+        strip.setVisibility(View.VISIBLE);
+        videoToggle.setVisibility(View.INVISIBLE);
+    }
+
+    private void addPhotoModeButton(LinearLayout strip, int label, MyApplicationInterface.PhotoMode mode) {
+        MyApplicationInterface app = main_activity.getApplicationInterface();
+        boolean lowLight = mode == MyApplicationInterface.PhotoMode.NoiseReduction;
+        boolean selected = app.getPhotoMode() == mode
+                && (!lowLight || "preference_nr_mode_low_light".equals(app.getNRMode()));
+        addCaptureModeButton(strip, label, selected, () -> {
+            Preview preview = main_activity.getPreview();
+            if (preview.isVideo() || preview.getCameraController() == null || preview.isTakingPhotoOrOnTimer()) {
+                return;
+            }
+            if (lowLight) {
+                app.setNRMode("preference_nr_mode_low_light");
+            }
+            PopupView.changePhotoMode(main_activity, mode, main_activity.getString(label));
+        });
+    }
+
+    private void addCaptureModeButton(LinearLayout strip, int label, boolean selected, Runnable onClick) {
+        Button button = (Button) main_activity.getLayoutInflater().inflate(R.layout.capture_mode_button, strip, false);
+        button.setText(label);
+        button.setSelected(selected);
+        button.setOnClickListener(view -> {
+            if (!view.isSelected()) {
+                onClick.run();
+            }
+        });
+        strip.addView(button);
+    }
+
     public void setPopupIcon() {
+        updateCaptureModeStrip();
         if( MyDebug.LOG )
             Log.d(TAG, "setPopupIcon");
         ImageButton popup = main_activity.findViewById(R.id.popup);

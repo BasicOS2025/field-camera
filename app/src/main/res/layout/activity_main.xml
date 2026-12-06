@@ -19,10 +19,24 @@
         android:padding="10dp"
         android:scaleType="fitCenter"
         android:contentDescription="@string/take_photo"
-        app:srcCompat="@drawable/take_photo_selector"
+        app:srcCompat="@drawable/field_shutter"
         android:stateListAnimator="@animator/button_animation"
         android:onClick="clickedTakePhoto"
         android:background="@null"
+        />
+
+    <LinearLayout
+        android:id="@+id/capture_mode_strip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_above="@id/take_photo"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="9dp"
+        android:background="@drawable/capture_mode_strip"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="4dp"
+        android:visibility="gone"
         />
 
     <ImageButton

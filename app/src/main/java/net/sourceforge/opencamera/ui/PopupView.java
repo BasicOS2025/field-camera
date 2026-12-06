@@ -123,6 +123,10 @@ public class PopupView extends LinearLayout {
         if( MyDebug.LOG )
             Log.d(TAG, "PopupView time 2: " + (System.nanoTime() - debug_time));
 
+        if (!preview.isVideo()) {
+            addCaptureShortcuts(main_activity);
+        }
+
         if( !main_activity.getMainUI().getOnScreenIcons().showCycleFlashIcon() )
         {
             List<String> supported_flash_values = preview.getSupportedFlashValues();
@@ -1086,6 +1090,55 @@ public class PopupView extends LinearLayout {
     int getTotalWidth() {
         final float scale = getResources().getDisplayMetrics().density;
         return (int) (total_width_dp * scale + 0.5f); // convert dps to pixels;
+    }
+
+    private void addCaptureShortcuts(MainActivity activity) {
+        List<MyApplicationInterface.PhotoMode> modes = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        modes.add(MyApplicationInterface.PhotoMode.Standard);
+        labels.add(getResources().getString(R.string.photo_mode_standard_full));
+
+        if (activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_HDR)
+                || activity.supportsHDR()) {
+            modes.add(activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_HDR)
+                    ? MyApplicationInterface.PhotoMode.X_HDR : MyApplicationInterface.PhotoMode.HDR);
+            labels.add(getResources().getString(R.string.photo_mode_hdr));
+        }
+        if (activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_NIGHT)
+                || activity.supportsNoiseReduction()) {
+            modes.add(activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_NIGHT)
+                    ? MyApplicationInterface.PhotoMode.X_Night
+                    : MyApplicationInterface.PhotoMode.NoiseReduction);
+            labels.add(getResources().getString(R.string.capture_shortcut_night));
+        }
+        if (activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_BOKEH)) {
+            modes.add(MyApplicationInterface.PhotoMode.X_Bokeh);
+            labels.add(getResources().getString(R.string.capture_shortcut_portrait));
+        }
+        if (modes.size() == 1) {
+            return;
+        }
+
+        MyApplicationInterface app = activity.getApplicationInterface();
+        int current = modes.indexOf(app.getPhotoMode());
+        if (app.getPhotoMode() == MyApplicationInterface.PhotoMode.NoiseReduction
+                && !app.getNRMode().equals("preference_nr_mode_low_light")) {
+            current = -1;
+        }
+        addTitleToPopup(getResources().getString(R.string.capture_shortcuts));
+        addButtonOptionsToPopup(labels, -1, -1, "", current < 0 ? "" : labels.get(current),
+                2, "CAPTURE_SHORTCUT", label -> {
+                    Preview preview = activity.getPreview();
+                    if (preview.getCameraController() == null || preview.isVideo()
+                            || preview.isTakingPhotoOrOnTimer()) {
+                        return;
+                    }
+                    int selected = labels.indexOf(label);
+                    if (modes.get(selected) == MyApplicationInterface.PhotoMode.NoiseReduction) {
+                        app.setNRMode("preference_nr_mode_low_light");
+                    }
+                    changePhotoMode(labels, modes, label);
+                });
     }
 
     private void changePhotoMode(List<String> photo_modes, List<MyApplicationInterface.PhotoMode> photo_mode_values, String option) {

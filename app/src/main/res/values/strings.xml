@@ -1114,4 +1114,8 @@
             <li>Various other improvements and bug fixes.\n</li>
         </ul>
     </string>
+    <string name="capture_shortcuts">Capture shortcuts</string>
+    <string name="capture_shortcut_night">Night</string>
+    <string name="capture_shortcut_portrait">Portrait</string>
+    <string name="field_camera_name" translatable="false">Field Camera</string>
 </resources>

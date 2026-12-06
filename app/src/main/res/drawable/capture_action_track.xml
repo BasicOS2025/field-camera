@@ -1,0 +1,2 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/capture_mode_strip" android:insetTop="6dp" android:insetBottom="6dp" />

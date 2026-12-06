@@ -69,19 +69,19 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_centerHorizontal="true"
-            android:background="@drawable/capture_mode_strip">
+            android:background="@drawable/capture_action_track">
 
             <ImageButton
                 android:id="@+id/capture_photo"
                 style="@style/CaptureAction"
                 android:contentDescription="@string/capture_mode_photo"
-                app:srcCompat="@drawable/shortcut_ic_photo_camera_white_48dp" />
+                app:srcCompat="@drawable/field_photo_icon" />
 
             <ImageButton
                 android:id="@+id/capture_video"
                 style="@style/CaptureAction"
                 android:contentDescription="@string/capture_mode_video"
-                app:srcCompat="@drawable/shortcut_ic_videocam_white_48dp" />
+                app:srcCompat="@drawable/field_video_icon" />
         </LinearLayout>
 
         <ImageButton

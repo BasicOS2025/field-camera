@@ -600,6 +600,28 @@ public class MainUI {
 
             // end icon panel
 
+            View captureDeck = main_activity.findViewById(R.id.capture_deck);
+            View modeStrip = main_activity.findViewById(R.id.capture_mode_strip);
+            int deckOffset = system_orientation_portrait ? Math.round(58 * scale) : 0;
+            int buttonCenterOffset = system_orientation_portrait ? Math.round(20 * scale) : 0;
+            RelativeLayout.LayoutParams deckParams = (RelativeLayout.LayoutParams) captureDeck.getLayoutParams();
+            deckParams.bottomMargin = navigation_gap;
+            captureDeck.setLayoutParams(deckParams);
+            captureDeck.setVisibility(system_orientation_portrait ? View.VISIBLE : View.GONE);
+            RelativeLayout.LayoutParams stripParams = (RelativeLayout.LayoutParams) modeStrip.getLayoutParams();
+            stripParams.bottomMargin = navigation_gap + Math.round(7 * scale);
+            modeStrip.setLayoutParams(stripParams);
+
+            if (system_orientation_portrait && ui_placement == UIPlacement.UIPLACEMENT_TOP) {
+                View gallery = main_activity.findViewById(R.id.gallery);
+                RelativeLayout.LayoutParams galleryParams = (RelativeLayout.LayoutParams) gallery.getLayoutParams();
+                galleryParams.removeRule(RelativeLayout.ALIGN_PARENT_RIGHT);
+                galleryParams.addRule(RelativeLayout.LEFT_OF, R.id.take_photo);
+                galleryParams.bottomMargin = navigation_gap + deckOffset + Math.round(28 * scale);
+                galleryParams.rightMargin = Math.round(14 * scale);
+                gallery.setLayoutParams(galleryParams);
+            }
+
             view = main_activity.findViewById(R.id.take_photo);
             layoutParams = (RelativeLayout.LayoutParams)view.getLayoutParams();
             layoutParams.addRule(align_parent_left, 0);
@@ -608,7 +630,7 @@ public class MainUI {
             layoutParams.addRule(align_parent_bottom, 0);
             layoutParams.addRule(center_vertical, RelativeLayout.TRUE);
             layoutParams.addRule(center_horizontal, 0);
-            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap, 0);
+            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap + deckOffset, 0);
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 
@@ -622,7 +644,7 @@ public class MainUI {
             layoutParams.addRule(ui_independent_below, 0);
             layoutParams.addRule(ui_independent_left_of, 0);
             layoutParams.addRule(ui_independent_right_of, 0);
-            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap, 0);
+            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap + deckOffset + buttonCenterOffset, 0);
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 
@@ -653,7 +675,7 @@ public class MainUI {
             layoutParams.addRule(ui_independent_below, 0);
             layoutParams.addRule(ui_independent_left_of, 0);
             layoutParams.addRule(ui_independent_right_of, 0);
-            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap, 0);
+            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap + deckOffset, 0);
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 
@@ -667,7 +689,7 @@ public class MainUI {
             layoutParams.addRule(below, 0);
             layoutParams.addRule(left_of, 0);
             layoutParams.addRule(right_of, 0);
-            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap, 0);
+            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap + deckOffset, 0);
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 
@@ -681,7 +703,7 @@ public class MainUI {
             layoutParams.addRule(ui_independent_below, R.id.take_photo);
             layoutParams.addRule(ui_independent_left_of, 0);
             layoutParams.addRule(ui_independent_right_of, 0);
-            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap, 0);
+            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap + deckOffset, 0);
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 
@@ -695,7 +717,7 @@ public class MainUI {
             layoutParams.addRule(ui_independent_below, R.id.take_photo);
             layoutParams.addRule(ui_independent_left_of, 0);
             layoutParams.addRule(ui_independent_right_of, 0);
-            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap, 0);
+            setMarginsForSystemUI(layoutParams, 0, 0, navigation_gap + deckOffset, 0);
             view.setLayoutParams(layoutParams);
             setViewRotation(view, ui_rotation);
 

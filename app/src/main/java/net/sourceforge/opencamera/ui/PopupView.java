@@ -1098,16 +1098,13 @@ public class PopupView extends LinearLayout {
         modes.add(MyApplicationInterface.PhotoMode.Standard);
         labels.add(getResources().getString(R.string.photo_mode_standard_full));
 
-        if (activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_HDR)
-                || activity.supportsHDR()) {
-            modes.add(activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_HDR)
-                    ? MyApplicationInterface.PhotoMode.X_HDR : MyApplicationInterface.PhotoMode.HDR);
+        if (activity.supportsHDR()) {
+            modes.add(MyApplicationInterface.PhotoMode.HDR);
             labels.add(getResources().getString(R.string.photo_mode_hdr));
         }
-        if (activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_NIGHT)
-                || activity.supportsNoiseReduction()) {
-            modes.add(activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_NIGHT)
-                    ? MyApplicationInterface.PhotoMode.X_Night
+        boolean hasNightExtension = activity.supportsCameraExtension(CameraExtensionCharacteristics.EXTENSION_NIGHT);
+        if (hasNightExtension || activity.supportsNoiseReduction()) {
+            modes.add(hasNightExtension ? MyApplicationInterface.PhotoMode.X_Night
                     : MyApplicationInterface.PhotoMode.NoiseReduction);
             labels.add(getResources().getString(R.string.capture_shortcut_night));
         }

@@ -9,7 +9,7 @@ Open the quick settings menu in photo mode. The panel shows the modes available 
 | Shortcut | Capture behavior |
 | --- | --- |
 | Standard | Returns to the standard Open Camera photo mode. |
-| HDR | Uses the Android Camera2 HDR extension when available, with Open Camera HDR as a fallback. |
+| HDR | Uses Open Camera's multi-exposure HDR processing. |
 | Night | Uses the Camera2 Night extension when available, with Open Camera's low-light noise reduction as a fallback. |
 | Portrait | Uses the Camera2 Bokeh extension on supported cameras. |
 

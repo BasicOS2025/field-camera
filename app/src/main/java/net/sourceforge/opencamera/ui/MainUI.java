@@ -602,7 +602,7 @@ public class MainUI {
 
             View captureDeck = main_activity.findViewById(R.id.capture_deck);
             View modeStrip = main_activity.findViewById(R.id.capture_mode_strip);
-            int deckOffset = system_orientation_portrait ? Math.round(51 * scale) : 0;
+            int deckOffset = system_orientation_portrait ? Math.round(97 * scale) : 0;
             int buttonCenterOffset = system_orientation_portrait ? Math.round(11 * scale) : 0;
             RelativeLayout.LayoutParams deckParams = (RelativeLayout.LayoutParams) captureDeck.getLayoutParams();
             deckParams.bottomMargin = navigation_gap;
@@ -614,8 +614,12 @@ public class MainUI {
                 control.setPadding(padding, padding, padding, padding);
             }
             RelativeLayout.LayoutParams stripParams = (RelativeLayout.LayoutParams) modeStrip.getLayoutParams();
-            stripParams.bottomMargin = navigation_gap + Math.round(7 * scale);
+            stripParams.bottomMargin = navigation_gap + Math.round(48 * scale);
             modeStrip.setLayoutParams(stripParams);
+            View captureActions = main_activity.findViewById(R.id.capture_action_row);
+            RelativeLayout.LayoutParams actionParams = (RelativeLayout.LayoutParams) captureActions.getLayoutParams();
+            actionParams.bottomMargin = navigation_gap;
+            captureActions.setLayoutParams(actionParams);
 
             if (system_orientation_portrait && ui_placement == UIPlacement.UIPLACEMENT_TOP) {
                 View gallery = main_activity.findViewById(R.id.gallery);
@@ -2136,24 +2140,27 @@ public class MainUI {
 
     private void updateCaptureModeStrip() {
         LinearLayout strip = main_activity.findViewById(R.id.capture_mode_strip);
+        View actions = main_activity.findViewById(R.id.capture_action_row);
+        View settings = main_activity.findViewById(R.id.settings);
+        View popup = main_activity.findViewById(R.id.popup);
         Preview preview = main_activity.getPreview();
         View videoToggle = main_activity.findViewById(R.id.switch_video);
         boolean controlsVisible = !inImmersiveMode() && show_gui_photo && show_gui_video
                 && !main_activity.getApplicationInterface().getGyroSensor().isRecording();
         if (!controlsVisible || preview.getCameraController() == null
                 || main_activity.getResources().getConfiguration().orientation != Configuration.ORIENTATION_PORTRAIT) {
-            if (strip.getVisibility() == View.VISIBLE) {
+            if (actions.getVisibility() == View.VISIBLE) {
                 videoToggle.setVisibility(controlsVisible ? View.VISIBLE : View.GONE);
+                settings.setVisibility(inImmersiveMode() || !show_gui_photo ? View.GONE : View.VISIBLE);
+                popup.setVisibility(controlsVisible ? View.VISIBLE : View.GONE);
             }
             strip.setVisibility(View.GONE);
+            actions.setVisibility(View.GONE);
             return;
         }
 
         strip.removeAllViews();
-        if (preview.isVideo()) {
-            addCaptureModeButton(strip, R.string.capture_mode_photo, false,
-                    () -> main_activity.clickedSwitchVideo(strip));
-        } else {
+        if (!preview.isVideo()) {
             addPhotoModeButton(strip, R.string.capture_mode_photo, MyApplicationInterface.PhotoMode.Standard);
             if (main_activity.supportsHDR()) {
                 addPhotoModeButton(strip, R.string.photo_mode_hdr, MyApplicationInterface.PhotoMode.HDR);
@@ -2167,9 +2174,24 @@ public class MainUI {
                 addPhotoModeButton(strip, R.string.capture_shortcut_portrait, MyApplicationInterface.PhotoMode.X_Bokeh);
             }
         }
-        addCaptureModeButton(strip, R.string.capture_mode_video, preview.isVideo(),
-                () -> main_activity.clickedSwitchVideo(strip));
-        strip.setVisibility(View.VISIBLE);
+        strip.setVisibility(preview.isVideo() ? View.GONE : View.VISIBLE);
+        View photoAction = main_activity.findViewById(R.id.capture_photo);
+        View videoAction = main_activity.findViewById(R.id.capture_video);
+        photoAction.setSelected(!preview.isVideo());
+        videoAction.setSelected(preview.isVideo());
+        photoAction.setOnClickListener(view -> {
+            if (preview.isVideo()) {
+                main_activity.clickedSwitchVideo(view);
+            }
+        });
+        videoAction.setOnClickListener(view -> {
+            if (!preview.isVideo()) {
+                main_activity.clickedSwitchVideo(view);
+            }
+        });
+        actions.setVisibility(View.VISIBLE);
+        settings.setVisibility(View.INVISIBLE);
+        popup.setVisibility(View.INVISIBLE);
         videoToggle.setVisibility(View.INVISIBLE);
     }
 

@@ -4,7 +4,7 @@ Field Camera is an Android fork of [Open Camera](https://opencamera.sourceforge.
 
 ## Capture shortcuts
 
-In portrait orientation, use the mode strip below the shutter to switch between photo, video, and the photo modes available for the selected camera. The full photo-mode list remains in quick settings.
+In portrait orientation, use the lower camera switch to move between photo and video. The strip below the shutter lists the photo modes available for the selected camera. The full photo-mode list remains in quick settings.
 
 | Shortcut | Capture behavior |
 | --- | --- |

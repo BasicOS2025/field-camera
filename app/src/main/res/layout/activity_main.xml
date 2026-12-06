@@ -15,7 +15,7 @@
     <View
         android:id="@+id/capture_deck"
         android:layout_width="match_parent"
-        android:layout_height="132dp"
+        android:layout_height="178dp"
         android:layout_alignParentBottom="true"
         android:background="@drawable/capture_deck"
         android:importantForAccessibility="no"
@@ -47,6 +47,51 @@
         android:padding="4dp"
         android:visibility="gone"
         />
+
+    <RelativeLayout
+        android:id="@+id/capture_action_row"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_alignParentBottom="true"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/capture_quick_settings"
+            style="@style/CaptureAction"
+            android:layout_alignParentStart="true"
+            android:contentDescription="@string/action_popup"
+            android:onClick="clickedPopupSettings"
+            app:srcCompat="@drawable/popup" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_centerHorizontal="true"
+            android:background="@drawable/capture_mode_strip">
+
+            <ImageButton
+                android:id="@+id/capture_photo"
+                style="@style/CaptureAction"
+                android:contentDescription="@string/capture_mode_photo"
+                app:srcCompat="@drawable/shortcut_ic_photo_camera_white_48dp" />
+
+            <ImageButton
+                android:id="@+id/capture_video"
+                style="@style/CaptureAction"
+                android:contentDescription="@string/capture_mode_video"
+                app:srcCompat="@drawable/shortcut_ic_videocam_white_48dp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/capture_settings"
+            style="@style/CaptureAction"
+            android:layout_alignParentEnd="true"
+            android:contentDescription="@string/action_settings"
+            android:onClick="clickedSettings"
+            app:srcCompat="@drawable/settings" />
+    </RelativeLayout>
 
     <ImageButton
         android:id="@+id/switch_camera"
